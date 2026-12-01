@@ -53,6 +53,20 @@ export function ReceiptUpload({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<null | "preparing" | "uploading" | "confirming">(null);
 
+  if (orderStatus === "cancelado") {
+    return (
+      <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-5 flex items-start gap-3">
+        <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+        <div className="text-sm">
+          <div className="font-semibold text-destructive">Pedido cancelado</div>
+          <p className="text-muted-foreground text-xs mt-1">
+            O prazo de 24 horas terminou sem confirmação do pagamento. Este pedido já não aceita comprovativos.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (orderStatus === "pago") {
     if (receiptStatus !== "aprovado") return null;
     return (
