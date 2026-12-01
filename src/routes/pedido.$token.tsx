@@ -88,6 +88,7 @@ function Pedido() {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["order", token] });
   const paid = o?.status === "pago";
+  const cancelled = o?.status === "cancelado";
   const { data: postOffers } = useQuery({
     queryKey: ["post-purchase-offers", token],
     queryFn: () => getPostPurchaseOffers({ data: { token } }),
@@ -184,24 +185,28 @@ function Pedido() {
       )}
       <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16">
         <div
-          className={`rounded-2xl border p-8 text-center ${paid ? "border-success/40 bg-success/5" : "border-gold/40 bg-gold/5"}`}
+          className={`rounded-2xl border p-8 text-center ${paid ? "border-success/40 bg-success/5" : cancelled ? "border-destructive/40 bg-destructive/5" : "border-gold/40 bg-gold/5"}`}
         >
           <div
-            className={`mx-auto h-16 w-16 rounded-full grid place-items-center ${paid ? "gradient-brand" : "gradient-gold"}`}
+            className={`mx-auto h-16 w-16 rounded-full grid place-items-center ${paid ? "gradient-brand" : cancelled ? "bg-destructive/10" : "gradient-gold"}`}
           >
             {paid ? (
               <CheckCircle2 className="h-8 w-8 text-primary-foreground" />
+            ) : cancelled ? (
+              <Clock className="h-8 w-8 text-destructive" />
             ) : (
               <Clock className="h-8 w-8 text-gold-foreground" />
             )}
           </div>
           <h1 className="mt-4 text-3xl font-bold">
-            {paid ? "Pagamento confirmado!" : "A aguardar pagamento"}
+            {paid ? "Pagamento confirmado!" : cancelled ? "Pagamento cancelado" : "A aguardar pagamento"}
           </h1>
           <p className="mt-2 text-muted-foreground">
             {paid
               ? "Acesso liberado — obrigado pela sua compra."
-              : "Assim que confirmarmos o pagamento, o acesso será liberado automaticamente."}
+              : cancelled
+                ? "O prazo de 24 horas terminou sem confirmação do pagamento. Este pedido foi cancelado. Pode iniciar uma nova compra na página do produto."
+                : "Assim que confirmarmos o pagamento, o acesso será liberado automaticamente."}
           </p>
         </div>
 
@@ -330,7 +335,7 @@ function Pedido() {
                 }
               />
             </dl>
-            {!paid && (
+            {!paid && !cancelled && (
               <div className="mt-4 rounded-lg bg-secondary/60 p-3 text-xs text-muted-foreground">
                 Guarde esta página. A confirmação atualiza automaticamente a cada 15 segundos.
               </div>
@@ -338,7 +343,7 @@ function Pedido() {
           </div>
         </div>
 
-        {!paid && payRef && (
+        {!paid && !cancelled && payRef && (
           <div className="mt-6">
             <ReferenceGeneration reference={payRef} amountLabel={fmt(o.gross_cents, o.currency)} />
           </div>
